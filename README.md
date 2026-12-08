@@ -59,14 +59,6 @@
 
 **直接打开**：下载 `index.html`，双击用浏览器打开。
 
-**放到 GitHub Pages，得到一个公开网址**：
-
-1. 在 GitHub 新建一个公开仓库，比如 `guanxiang-qushu`
-2. 把 `index.html`、`README.md`、`LICENSE` 上传到仓库根目录
-3. 打开仓库的 **Settings → Pages**
-4. **Source** 选 **Deploy from a branch**，分支选 `main`，目录选 `/ (root)`，点 **Save**
-5. 等一两分钟，页面会显示网址，格式是 `https://<你的用户名>.github.io/guanxiang-qushu/`
-
 ## 隐私
 
 - 所有计算都在你的浏览器里完成，不连接任何服务器，不收集、不保存、不上传任何信息，包括出生日期
