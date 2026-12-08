@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>观象取数 · 娱乐选号器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+</head>
+<body>
+<header class="top">
+  <h1>观象取数</h1>
+  <p class="dek">梅花易数起卦，参小六壬三宫、当日值日星宿、紫微命宫，把卦象中的数排成一条数链，再从链上取号。</p>
+  <p class="warn">仅供传统文化娱乐 · 号码不提高中奖概率 · 理性购彩 · 未满18周岁禁止购彩</p>
+</header>
+<style>
+  :root{
+    --page-ink:#B3201F; --page-panel:#951A19; --page-rule:#D04A3B;
+    --page-bone:#FFF3DC; --page-mute:#F5C6B0;
+    --page-cinnabar:#F2C14E; --page-gold:#FFE08A; --page-deep:#7A1212;
+    --page-serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    --page-sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--page-ink);color:var(--page-bone);font-family:var(--page-sans);line-height:1.55}
+  .top{max-width:1120px;margin:0 auto;padding:40px 24px 8px}
+  .top h1{color:var(--page-gold);font-family:var(--page-serif);font-weight:900;font-size:clamp(40px,7vw,72px);margin:0;letter-spacing:.08em;line-height:1.1}
+  .dek{color:var(--page-mute);max-width:640px;margin:12px 0 6px;font-size:15px}
+  .warn{color:var(--page-gold);font-size:12.5px;margin:0;letter-spacing:.02em}
+  .wrap{max-width:1120px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:48px;align-items:start}
+  @media (max-width:840px){.wrap{grid-template-columns:minmax(0,1fr);gap:28px}}
+  .panel{border-top:2px solid var(--page-cinnabar);padding-top:16px;min-width:0}
+  .panel h2,.result h2{font-family:var(--page-serif);font-size:20px;margin:0 0 14px;font-weight:700}
+  .field{display:block;margin:0 0 14px;font-size:13px;color:var(--page-mute)}
+  .field > span{display:block;margin-bottom:6px}
+  select,input[type=number],input[type=date]{width:100%;background:var(--page-panel);color:var(--page-bone);border:1px solid var(--page-rule);border-radius:2px;padding:9px 10px;font:inherit;font-size:15px}
+  input[type=date]{color-scheme:dark}
+  select:focus,input:focus{outline:1px solid var(--page-gold);outline-offset:0}
+  .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .seg{display:flex;border:1px solid var(--page-rule);border-radius:2px;overflow:hidden}
+  .seg label{flex:1;text-align:center;padding:8px 4px;cursor:pointer;color:var(--page-mute);font-size:14px;transition:background .15s ease,color .15s ease}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label:has(input:checked){background:var(--page-bone);color:var(--page-ink)}
+  .hint{font-size:12px;color:var(--page-mute);margin:6px 0 0}
+  .lunar-line{font-family:var(--page-serif);font-size:15px;color:var(--page-bone);margin:0 0 14px}
+  button{font:inherit;cursor:pointer;border-radius:2px;transition:background .15s ease,color .15s ease}
+  .btn-ghost{background:transparent;color:var(--page-bone);border:1px solid var(--page-rule);padding:9px 12px;width:100%;margin-bottom:10px}
+  .btn-ghost:hover{border-color:var(--page-mute)}
+  .btn-main{background:var(--page-cinnabar);color:var(--page-deep);border:0;padding:14px 12px;width:100%;font-family:var(--page-serif);font-size:18px;font-weight:700;letter-spacing:.2em}
+  .btn-main:hover{background:#F7D06B}
+  .result{min-width:0}
+  .gua-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:32px;align-items:center;padding-bottom:24px;border-bottom:1px solid var(--page-rule)}
+  @media (max-width:520px){.gua-head{grid-template-columns:minmax(0,1fr)}}
+  .gua-label{font-size:13px;color:var(--page-mute)}
+  .gua-name{font-family:var(--page-serif);font-weight:900;font-size:clamp(44px,8vw,84px);line-height:1.05;margin:4px 0 8px;letter-spacing:.04em}
+  .gua-sub{color:var(--page-mute);font-size:14px}
+  .tiyong{margin-top:12px;font-size:14px;max-width:440px}
+  .tiyong b{color:var(--page-gold);font-weight:500}
+  .hex{display:flex;flex-direction:column}
+  .hex.big{width:156px;gap:11px}
+  .hex.small{width:56px;gap:4px}
+  .yao{display:flex;justify-content:space-between}
+  .yao i{display:block;background:var(--page-bone)}
+  .hex.big .yao i{height:15px}
+  .hex.small .yao i{height:6px}
+  .yao.yang i{width:50%}
+  .yao.yin i{width:40%}
+  .yao.mv i{background:var(--page-cinnabar)}
+  .derived{display:flex;gap:40px;flex-wrap:wrap;padding:20px 0;border-bottom:1px solid var(--page-rule)}
+  .derived .d{display:flex;gap:14px;align-items:center}
+  .derived .n{font-family:var(--page-serif);font-size:20px;font-weight:700}
+  .derived .s{font-size:12.5px;color:var(--page-mute)}
+  table.facts{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:14px}
+  .facts th{text-align:left;font-weight:500;color:var(--page-mute);padding:11px 12px 11px 0;border-bottom:1px solid var(--page-rule);white-space:nowrap;vertical-align:top;width:92px}
+  .facts td{padding:11px 0;border-bottom:1px solid var(--page-rule)}
+  .facts .em{font-family:var(--page-serif);font-weight:700;font-size:16px}
+  .facts .m{color:var(--page-mute);font-size:12.5px}
+  .chain-wrap{margin:28px 0 8px}
+  .chain{display:flex;flex-wrap:wrap;gap:14px 18px;margin-top:10px}
+  .grp{display:flex;flex-direction:column;gap:4px}
+  .grp .ds{display:flex;gap:2px}
+  .grp .ds span{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:20px;width:22px;text-align:center;border-bottom:1px solid var(--page-rule)}
+  .grp .gl{font-size:11.5px;color:var(--page-mute)}
+  .tickets{margin-top:28px}
+  .ticket{padding:18px 0;border-top:1px solid var(--page-rule)}
+  .ticket-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .ticket-h .t{font-family:var(--page-serif);font-size:16px;font-weight:700}
+  .balls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px;align-items:center}
+  .ball{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+  .ball.f{background:var(--page-cinnabar);color:var(--page-deep)}
+  .ball.b{border:2px solid var(--page-bone);color:var(--page-bone)}
+  .ball.dg{border-radius:2px;border:1px solid var(--page-bone);color:var(--page-bone)}
+  .sep{width:1px;height:30px;background:var(--page-rule);margin:0 6px}
+  .zone-l{font-size:11.5px;color:var(--page-mute);margin-right:2px}
+  .steps{font-size:12px;color:var(--page-mute);font-family:ui-monospace,"SF Mono",Consolas,monospace;line-height:1.9;overflow-wrap:anywhere}
+  .steps b{color:var(--page-bone);font-weight:500}
+  .copy{background:transparent;border:1px solid var(--page-rule);color:var(--page-mute);font-size:12.5px;padding:5px 10px}
+  .copy:hover{color:var(--page-bone)}
+  .method{margin-top:36px;padding-top:16px;border-top:2px solid var(--page-rule);font-size:13px;color:var(--page-mute);max-width:720px}
+  .method h3{font-family:var(--page-serif);color:var(--page-bone);font-size:16px;margin:0 0 8px}
+  .method ol{padding-left:20px;margin:0}
+  .method li{margin:4px 0}
+  footer{max-width:1120px;margin:0 auto;padding:16px 24px 48px;font-size:12.5px;color:var(--page-mute);border-top:1px solid var(--page-rule)}
+  footer p{margin:4px 0}
+  @media (prefers-reduced-motion:no-preference){
+    .reveal{animation:rv .35s ease-out both}
+    @keyframes rv{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  }
+</style>
+
+<main class="wrap">
+  <aside class="panel">
+    <h2>起卦</h2>
+    <label class="field"><span>彩种</span>
+      <select id="lot">
+        <option value="ssq">双色球（红6/33 + 蓝1/16）</option>
+        <option value="dlt">大乐透（前5/35 + 后2/12）</option>
+        <option value="fc3d">福彩3D（3位 0–9）</option>
+        <option value="pl3">排列三（3位 0–9）</option>
+        <option value="pl5">排列五（5位 0–9）</option>
+      </select>
+    </label>
+
+    <div class="field"><span>起卦方式</span>
+      <div class="seg">
+        <label><input type="radio" name="way" value="time" checked="">时间起卦</label>
+        <label><input type="radio" name="way" value="num">报数起卦</label>
+      </div>
+    </div>
+
+    <label class="field"><span>公历日期（定值日宿，并换算农历）</span>
+      <input id="dt" type="date" aria-label="公历日期">
+    </label>
+    <p class="lunar-line" id="lunarLine">—</p>
+    <div class="field"><span>农历月 / 日 / 时辰</span>
+      <div class="row">
+        <input id="m" type="number" min="1" max="12" aria-label="农历月">
+        <input id="d" type="number" min="1" max="30" aria-label="农历日">
+        <select id="h" aria-label="时辰"></select>
+      </div>
+      <p class="hint">子时为一日之始：23 点后起卦，日期请选次日（“取当前时刻”会自动处理）。</p>
+    </div>
+
+    <div class="field" id="numBox" hidden=""><span>心中默念两个数（上数 / 下数）</span>
+      <div class="row2">
+        <input id="na" type="number" min="1" placeholder="如 7">
+        <input id="nb" type="number" min="1" placeholder="如 12">
+      </div>
+      <p class="hint">上数定上卦，下数定下卦，两数加时辰定动爻。</p>
+    </div>
+
+    <div class="field"><span>取数模式</span>
+      <div class="seg">
+        <label><input type="radio" name="mode" value="fixed" checked="">卦定</label>
+        <label><input type="radio" name="mode" value="luck">随缘</label>
+      </div>
+      <p class="hint" id="modeHint">同一时辰、同一卦象，号码固定，可复现。</p>
+    </div>
+
+    <label class="field"><span>注数</span>
+      <select id="cnt"><option>1</option><option>2</option><option selected="">3</option><option>4</option><option>5</option></select>
+    </label>
+
+    <button class="btn-ghost" id="now" type="button">取当前时刻</button>
+    <button class="btn-main" id="go" type="button">起卦取号</button>
+  </aside>
+
+  <section class="result" id="result" aria-live="polite"></section>
+</main>
+
+<footer>
+  <p>本工具仅供传统文化娱乐体验。彩票开奖为随机事件，每注中奖概率相同，任何卦象、星宿、命盘都不能预测开奖结果或提高中奖率。</p>
+  <p>理性购彩，量力而行；未满18周岁禁止购彩。本页不收集任何个人信息，所有计算在浏览器本地完成。</p>
+</footer>
+
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const BR = '子丑寅卯辰巳午未申酉戌亥';
+const GAN = '甲乙丙丁戊己庚辛壬癸';
+const SHICHEN = ['子时 23–1','丑时 1–3','寅时 3–5','卯时 5–7','辰时 7–9','巳时 9–11','午时 11–13','未时 13–15','申时 15–17','酉时 17–19','戌时 19–21','亥时 21–23'];
+
+// 先天八卦数 1..8；lines 自下而上
+const TRI = [null,
+  {n:'乾',x:'天',wx:'金',l:[1,1,1]},{n:'兑',x:'泽',wx:'金',l:[1,1,0]},
+  {n:'离',x:'火',wx:'火',l:[1,0,1]},{n:'震',x:'雷',wx:'木',l:[1,0,0]},
+  {n:'巽',x:'风',wx:'木',l:[0,1,1]},{n:'坎',x:'水',wx:'水',l:[0,1,0]},
+  {n:'艮',x:'山',wx:'土',l:[0,0,1]},{n:'坤',x:'地',wx:'土',l:[0,0,0]}];
+// 六十四卦名 [上卦][下卦]，顺序 乾兑离震巽坎艮坤
+const G64 = [
+ '乾为天,天泽履,天火同人,天雷无妄,天风姤,天水讼,天山遁,天地否',
+ '泽天夬,兑为泽,泽火革,泽雷随,泽风大过,泽水困,泽山咸,泽地萃',
+ '火天大有,火泽睽,离为火,火雷噬嗑,火风鼎,火水未济,火山旅,火地晋',
+ '雷天大壮,雷泽归妹,雷火丰,震为雷,雷风恒,雷水解,雷山小过,雷地豫',
+ '风天小畜,风泽中孚,风火家人,风雷益,巽为风,风水涣,风山渐,风地观',
+ '水天需,水泽节,水火既济,水雷屯,水风井,坎为水,水山蹇,水地比',
+ '山天大畜,山泽损,山火贲,山雷颐,山风蛊,山水蒙,艮为山,山地剥',
+ '地天泰,地泽临,地火明夷,地雷复,地风升,地水师,地山谦,坤为地'
+].map(r => r.split(','));
+const guaName = (u,l) => G64[u-1][l-1];
+const triOf = lines => { for(let i=1;i<=8;i++){ const t=TRI[i].l; if(t[0]===lines[0]&&t[1]===lines[1]&&t[2]===lines[2]) return i; } };
+
+const LIUREN = [
+  {n:'大安',k:'身未动时，事属安稳',nums:[1,5,7]},
+  {n:'留连',k:'事难速成，宜缓宜等',nums:[2,8,10]},
+  {n:'速喜',k:'喜来速至，事有回音',nums:[3,6,9]},
+  {n:'赤口',k:'口舌易起，宜守不宜争',nums:[4,7,10]},
+  {n:'小吉',k:'人来和合，小事顺遂',nums:[1,5,7]},
+  {n:'空亡',k:'事多虚象，宜静观',nums:[3,6,9]}];
+const XIU = '角木蛟,亢金龙,氐土貉,房日兔,心月狐,尾火虎,箕水豹,斗木獬,牛金牛,女土蝠,虚日鼠,危月燕,室火猪,壁水貐,奎木狼,娄金狗,胃土雉,昴日鸡,毕月乌,觜火猴,参水猿,井木犴,鬼金羊,柳土獐,星日马,张月鹿,翼火蛇,轸水蚓'.split(',');
+const XIU_JX = '吉凶凶吉凶吉吉吉凶凶凶凶吉吉凶吉吉凶吉凶吉吉凶凶凶吉凶吉'.split('');
+const WEEK = '日一二三四五六';
+// 二十八宿逐日轮值，28 日一周，与七曜对齐；基准：公历 2026-12-08（星期二）值翼宿（第 27 宿）
+const XIU_ANCHOR_DAY = Date.UTC(2026,11,8)/86400000, XIU_ANCHOR_IDX = 26;
+function dayNumber(s){
+  const mt=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); if(!mt) return null;
+  const y=+mt[1], mo=+mt[2], d=+mt[3]; if(mo<1||mo>12||d<1||d>31) return null;
+  const t=new Date(Date.UTC(2000,mo-1,d)); t.setUTCFullYear(y);
+  if(t.getUTCDate()!==d) return null;
+  return Math.round(t.getTime()/86400000);
+}
+function xiuOfDate(s){ const n=dayNumber(s); return n===null?null:((n-XIU_ANCHOR_DAY+XIU_ANCHOR_IDX)%28+28)%28+1; }
+function weekdayOf(s){ const n=dayNumber(s); return n===null?0:((n+4)%7+7)%7; }
+const STARS = [['紫微',[1,9]],['天机',[2,7]],['太阳',[3,8]],['武曲',[4,6]],['天同',[5,0]],['廉贞',[6,9]],['天府',[7,8]],
+  ['太阴',[8,0]],['贪狼',[9,1]],['巨门',[0,2]],['天相',[1,3]],['天梁',[2,4]],['七杀',[3,5]],['破军',[4,6]]];
+
+const SHENG = {木:'火',火:'土',土:'金',金:'水',水:'木'};
+const KE = {木:'土',土:'水',水:'火',火:'金',金:'木'};
+const TIYONG = {
+  '用生体':'用卦生体卦，得助之象。娱乐解：顺手而取，莫贪多注。',
+  '体用比和':'体用五行相同，平稳之象。娱乐解：心平即吉。',
+  '体克用':'体卦克用卦，可掌控之象。娱乐解：量力而行，见好就收。',
+  '体生用':'体卦生用卦，耗泄之象。娱乐解：今日宜少投，或只观不投。',
+  '用克体':'用卦克体卦，受制之象。娱乐解：观象即可，不必购彩。'};
+function relation(ti,yong){
+  if(ti===yong) return '体用比和';
+  if(SHENG[yong]===ti) return '用生体';
+  if(SHENG[ti]===yong) return '体生用';
+  if(KE[ti]===yong) return '体克用';
+  return '用克体';
+}
+
+const LOTS = {
+  ssq:{name:'双色球',zones:[{label:'红球',count:6,max:33,cls:'f'},{label:'蓝球',count:1,max:16,cls:'b'}]},
+  dlt:{name:'大乐透',zones:[{label:'前区',count:5,max:35,cls:'f'},{label:'后区',count:2,max:12,cls:'b'}]},
+  fc3d:{name:'福彩3D',digits:3}, pl3:{name:'排列三',digits:3}, pl5:{name:'排列五',digits:5}};
+
+// ---------- 农历 ----------
+// 内置 1900–2100 农历表（依寿星万年历/紫金山天文台历表生成）。每年 5 位 36 进制：
+// (正月初一距公历元旦天数 << 17) | (闰月 << 13) | 各月大小位（按年内月序，闰月紧随本月，1=大月30天）
+// 浏览器自带的 Intl 中国历法在部分朔日临界月份会差一天（如 2027、2030 春节），故仅作表外兜底。
+const LUNAR_Y0 = 1900;
+const LUNAR_DATA = '2dt5e3tp3m2yu1x27nt63l9hn2nkpn1w8ra3ctwq2hyl51nh3m34evm2ao853qwpx2t6x71z82z3fmi52kqjv1q7vt3799l2ghaq3wjo22ytr924vgt3laae2qcae1tfp13cu6s2hz8p1qbo234gb62algm3o2ej2t6xj1z7p23fo7u2njys1t809378092dms33tpqr2ys6j225i33ih7x2qctm1w9xx3cv502hykp1nhqr34fit2808d3o2eu2t6zx221ey3fn3m2ks6d1tave3a2bu2dqqd3qwlz2ys7q24yph3ih912qd3m1w7fp3cvqd2hxl61ks5z31me32atei3o2ga2t755221qq3ihci2krol1qmob378ln2dsq33qv1p2vz3h24yuh3lay12qefm1waat3cvfp2jsr13wity31kty27qut3o2qd2t7s92236a3ihzm2nl7q1qdzq34fh32dsra3tobe2vzdh24urt3l9op2qd1v1tfl73a0q32f5971ngpm31ld6281g53qwtg2w0951z98z3fo2d2kqi51qkdp34fjp2dz8q3tosy2ytut252dm3lave2qe8l1w8q63a0ra2f5bp1ngs234es227smd3o2sl2t64r1z6hj3cvcb2kqje1qe3a378tl2ec7m3tpw22ytd1251sb3ih572njjf1tisb3a0tp2f5gq1nhw234g422auxx3o3z92t6xh1z8313fmwm2hxh11qene379hl2gnte3tqj62ytra24ymu3ih5j2njkm1tcr93a15h2hxs91ksk331llf2808b3o2ej2qdsr1z87u3fn1m2krqd1qmve378sq2dtw53tpqt2vz1p225kd3ih852qcve1tdph3a2ed2hyyy1nogl31ms62811q3o2fq2t7051z8aa3fnbm2ksdh1te8a34eq32axzr3qvfv2vz2z225li3ihd62qd761w9453a1xh2f5aj1knff31l7v';
+function lunarFromTable(n){
+  const gy=new Date(n*86400000).getUTCFullYear();
+  for(let y=gy;y>=gy-1;y--){
+    const i=y-LUNAR_Y0; if(i<0||(i+1)*5>LUNAR_DATA.length) continue;
+    const v=parseInt(LUNAR_DATA.substr(i*5,5),36);
+    const cny=Date.UTC(y,0,1)/86400000+(v>>>17), leapM=(v>>>13)&15;
+    if(n<cny) continue;
+    let day=n-cny;
+    for(let k=0;k<(leapM?13:12);k++){
+      const len=(v>>>k)&1?30:29;
+      if(day<len){
+        const leap = leapM>0 && k===leapM;
+        const m = leapM>0 && k>=leapM ? k : k+1;
+        return {y,m,d:day+1,leap};
+      }
+      day-=len;
+    }
+    return null;
+  }
+  return null;
+}
+// ---------- 农历兜底（浏览器内置中国历法） ----------
+const CN_M = {'正':1,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'冬':11,'十一':11,'腊':12,'十二':12};
+const CN_D = (()=>{ const o={}; const a='一二三四五六七八九十'.split('');
+  a.forEach((c,i)=>o['初'+c]=i+1); a.slice(0,9).forEach((c,i)=>o['十'+c]=i+11); o['二十']=20;
+  a.slice(0,9).forEach((c,i)=>o['廿'+c]=i+21); o['三十']=30; return o; })();
+function parseCn(v,table){
+  if(!v) return NaN; const s=v.replace(/闰|月|日/g,'');
+  if(/\d/.test(s)) return parseInt(s.replace(/\D/g,''),10);
+  return table[s] || NaN;
+}
+function lunarOf(dateStr){
+  const mt=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr||''); if(!mt) return null;
+  const dn=dayNumber(dateStr); if(dn===null) return null;
+  const tb=lunarFromTable(dn); if(tb) return tb;
+  const d=new Date(Date.UTC(+mt[1],+mt[2]-1,+mt[3],4)); // 北京时间当日正午
+  try{
+    const fmt=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{timeZone:'Asia/Shanghai',year:'numeric',month:'numeric',day:'numeric'});
+    if(fmt.resolvedOptions().calendar!=='chinese') return null;
+    const parts=fmt.formatToParts(d);
+    const g=t=>(parts.find(p=>p.type===t)||{}).value;
+    const mRaw=g('month')||'';
+    const y=parseInt(g('relatedYear')||g('year'),10), m=parseCn(mRaw,CN_M), dd=parseCn(g('day'),CN_D);
+    if(y&&m>=1&&m<=12&&dd>=1&&dd<=30) return {y,m,d:dd,leap:/闰|bis/i.test(mRaw)};
+  }catch(e){}
+  return null;
+}
+function beijingDate(d){
+  try{ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(d); if(/^\d{4}-\d{2}-\d{2}$/.test(p)) return p; }catch(e){}
+  const z=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+}
+function nowParts(){
+  // 子时（23–1 点）为一日之始：23 点后起卦按次日的农历日与值日宿计
+  const d=new Date(), date=beijingDate(new Date(d.getTime()+3600000));
+  let hour=d.getHours();
+  try{ hour=parseInt(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',hourCycle:'h23'}).format(d),10); }catch(e){}
+  return {date, lunar:lunarOf(date), shichen: Math.floor((hour+1)/2)%12+1};
+}
+
+// ---------- 可复现伪随机 ----------
+function xmur3(str){ let h=1779033703^str.length;
+  for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; }
+  return ()=>{ h=Math.imul(h^h>>>16,2246822507); h=Math.imul(h^h>>>13,3266489909); return (h^=h>>>16)>>>0; }; }
+function mulberry32(a){ return ()=>{ let t=a+=0x6D2B79F5; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(arr,rand){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+const pad = n => String(n).padStart(2,'0');
+const mod = (a,n) => ((a%n)+n)%n;
+
+// ---------- 起卦 ----------
+let yearNum = 2026;
+function cast(){
+  const date=$('dt').value;
+  if(!xiuOfDate(date)) { alert('请选择有效的公历日期'); return null; }
+  const m=+$('m').value, d=+$('d').value, h=+$('h').value;
+  if(!(m>=1&&m<=12&&d>=1&&d<=30)) { alert('请填写有效的农历月（1–12）和日（1–30）'); return null; }
+  const way=document.querySelector('input[name=way]:checked').value;
+  const yz = mod(yearNum-4,12)+1;           // 年支数 子1…亥12
+  let up, low, move, how;
+  if(way==='num'){
+    const a=parseInt($('na').value,10), b=parseInt($('nb').value,10);
+    if(!(a>0&&b>0)) { alert('报数起卦请填写两个正整数'); return null; }
+    up=mod(a,8)||8; low=mod(b,8)||8; move=mod(a+b+h,6)||6;
+    how=`报数 ${a}、${b}：${a}÷8 余${mod(a,8)} 得上卦，${b}÷8 余${mod(b,8)} 得下卦，(${a}+${b}+时${h})÷6 余${mod(a+b+h,6)} 得动爻`;
+  } else {
+    const s1=yz+m+d, s2=s1+h;
+    up=mod(s1,8)||8; low=mod(s2,8)||8; move=mod(s2,6)||6;
+    how=`年支${yz}+月${m}+日${d}=${s1}，÷8 余${mod(s1,8)} 得上卦；再加时${h}=${s2}，÷8 余${mod(s2,8)} 得下卦，÷6 余${mod(s2,6)} 得动爻`;
+  }
+  const lines=TRI[low].l.concat(TRI[up].l);       // 自下而上六爻
+  const huL=triOf([lines[1],lines[2],lines[3]]), huU=triOf([lines[2],lines[3],lines[4]]);
+  const bl=lines.slice(); bl[move-1]=1-bl[move-1];
+  const bL=triOf(bl.slice(0,3)), bU=triOf(bl.slice(3));
+  const ti = move<=3 ? up : low, yong = move<=3 ? low : up;
+  const rel = relation(TRI[ti].wx, TRI[yong].wx);
+
+  // 小六壬：月上起日，日上起时
+  const p1=mod(m-1,6), p2=mod(m-1+d-1,6), p3=mod(m-1+d-1+h-1,6);
+  const lr=LIUREN[p3];
+  // 二十八宿（娱乐映射）
+  const xiuNo = xiuOfDate(date), week = weekdayOf(date);
+  // 紫微：寅宫起正月顺数至月，再逆数至时，得命宫
+  const ming = mod(2 + (m-1) - (h-1), 12);
+  const star = STARS[mod(m+d+h,14)];
+
+  const groups = [
+    ['本卦',[up,low,move]],['互卦',[huU,huL]],['变卦',[bU,bL]],
+    ['六壬',[p1+1,p2+1,p3+1].concat(lr.nums)],['星宿',[xiuNo]],['主星',star[1]],['命宫',[ming+1]]];
+  const digits=[]; groups.forEach(g=>g[1].forEach(v=>String(v).split('').forEach(c=>digits.push(+c))));
+  return {m,d,h,way,how,up,low,move,lines,huU,huL,bU,bL,bl,ti,yong,rel,p:[p1,p2,p3],lr,xiuNo,ming,star,date,week,groups,digits};
+}
+
+// 从数链取两位数：第 i 位与相隔 gap 的一位组数，超出范围按范围取余，重复跳过，不足则以卦象为种子补数
+function pickZone(dg,count,max,start,dir,gap,rand){
+  const L=dg.length, seen=new Set(), nums=[], steps=[];
+  for(let k=0;k<L&&nums.length<count;k++){
+    const i=mod(start+dir*k,L), j=mod(i+dir*gap,L);
+    const raw=dg[i]*10+dg[j], n= raw===0?max:mod(raw-1,max)+1;
+    if(seen.has(n)) continue;
+    seen.add(n); nums.push(n);
+    steps.push(raw===n?`${dg[i]}·${dg[j]}→<b>${pad(n)}</b>`:`${dg[i]}·${dg[j]}→${raw}→<b>${pad(n)}</b>`);
+  }
+  if(nums.length<count){
+    const pool=[]; for(let n=1;n<=max;n++) if(!seen.has(n)) pool.push(n);
+    shuffle(pool,rand);
+    while(nums.length<count){ const n=pool.pop(); nums.push(n); steps.push(`补→<b>${pad(n)}</b>`); }
+  }
+  return {nums:nums.slice().sort((a,b)=>a-b),steps};
+}
+function pickDigits(dg,count,start,step){
+  const L=dg.length, nums=[], steps=[];
+  for(let k=0;k<count;k++){ const i=mod(start+k*step,L); nums.push(dg[i]); steps.push(`第${i+1}位→<b>${dg[i]}</b>`); }
+  return {nums,steps};
+}
+
+function hexHTML(lines,move,size){
+  let s=`<div class="hex ${size}" aria-hidden="true">`;
+  for(let i=5;i>=0;i--) s+=`<div class="yao ${lines[i]?'yang':'yin'}${(i+1)===move?' mv':''}"><i></i><i></i></div>`;
+  return s+'</div>';
+}
+const YAO = ['初','二','三','四','五','上'];
+
+function render(){
+  const g=cast(); if(!g) return;
+  const lotKey=$('lot').value, lot=LOTS[lotKey];
+  const mode=document.querySelector('input[name=mode]:checked').value;
+  const cnt=+$('cnt').value, dg=g.digits, L=dg.length;
+  let salt='';
+  if(mode==='luck'){ const a=new Uint32Array(2); crypto.getRandomValues(a); salt=a[0]+'-'+a[1]; }
+  const seedBase=`${lotKey}|${dg.join('')}|${salt}`;
+
+  const tickets=[];
+  for(let t=0;t<cnt;t++){
+    const rand=mulberry32(xmur3(seedBase+'|'+t)());
+    const start = mode==='luck'?Math.floor(rand()*L):t*3;
+    if(lot.zones){
+      // 卦定：第 n 注取相隔 n 位的两数（第1注相邻），避免各注取到同一批数对
+      const gap = mode==='luck'?1+Math.floor(rand()*3):1+t;
+      const front=pickZone(dg,lot.zones[0].count,lot.zones[0].max,start,1,gap,rand);
+      const bStart = mode==='luck'?Math.floor(rand()*L):L-1-t*2;
+      const back=pickZone(dg,lot.zones[1].count,lot.zones[1].max,bStart,-1,gap,rand);
+      tickets.push({zones:[front,back]});
+    } else {
+      const step = mode==='luck'?1+Math.floor(rand()*3):1;
+      tickets.push({digits:pickDigits(dg,lot.digits,start,step)});
+    }
+  }
+
+  const U=TRI[g.up], Lo=TRI[g.low];
+  const brName = BR[g.ming]+'宫';
+  let html=`<div class="reveal">
+  <div class="gua-head">
+    ${hexHTML(g.lines,g.move,'big')}
+    <div>
+      <div class="gua-label">本卦 · ${g.way==='num'?'报数起卦':'时间起卦'}</div>
+      <div class="gua-name">${guaName(g.up,g.low)}</div>
+      <div class="gua-sub">${U.n}${U.x}上 · ${Lo.n}${Lo.x}下 · 动在${YAO[g.move-1]}爻</div>
+      <div class="tiyong">体卦 <b>${TRI[g.ti].n}${TRI[g.ti].wx}</b> · 用卦 <b>${TRI[g.yong].n}${TRI[g.yong].wx}</b> · ${g.rel}<br>${TIYONG[g.rel]}</div>
+    </div>
+  </div>
+  <div class="derived">
+    <div class="d">${hexHTML([g.lines[1],g.lines[2],g.lines[3],g.lines[2],g.lines[3],g.lines[4]],0,'small')}<div><div class="s">互卦 · 过程</div><div class="n">${guaName(g.huU,g.huL)}</div></div></div>
+    <div class="d">${hexHTML(g.bl,0,'small')}<div><div class="s">变卦 · 结果</div><div class="n">${guaName(g.bU,g.bL)}</div></div></div>
+  </div>
+  <table class="facts">
+    <tr><th>起卦算式</th><td class="m">${g.how}</td></tr>
+    <tr><th>小六壬</th><td><span class="em">${g.lr.n}</span>　${g.lr.k}<div class="m">月宫${LIUREN[g.p[0]].n} → 日宫${LIUREN[g.p[1]].n} → 时宫${g.lr.n}，诀数 ${g.lr.nums.join('、')}</div></td></tr>
+    <tr><th>值日星宿</th><td><span class="em">${XIU[g.xiuNo-1]}</span>　第 ${g.xiuNo} 宿 · 值日${XIU_JX[g.xiuNo-1]}<div class="m">${g.date.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/,'$1年$2月$3日')}（星期${WEEK[g.week]}）当值。二十八宿逐日轮值，二十八日一周，与七曜相合</div></td></tr>
+    <tr><th>紫微</th><td><span class="em">命宫${brName}</span>　主星取 <span class="em">${g.star[0]}</span><div class="m">命宫按“寅起正月，顺月逆时”安法；主星为简化娱乐映射，非完整排盘</div></td></tr>
+  </table>
+  <div class="chain-wrap"><h2>数链</h2><div class="chain">
+    ${g.groups.map(gr=>`<div class="grp"><div class="ds">${gr[1].join('').split('').map(c=>`<span>${c}</span>`).join('')}</div><div class="gl">${gr[0]}</div></div>`).join('')}
+  </div><p class="hint">${lot.zones?'前区自数链顺取两位成数，后区自链尾逆取；超出范围按范围取余，重复跳过。':'自数链按位顺取数字。'}${mode==='luck'?'随缘模式：起点与取位间隔随机，每次不同。':(lot.zones?'卦定模式：每注起点依次后移三位；第1注取相邻两位，第2注隔一位，依此类推。':'卦定模式：每注起点依次后移三位。')}</p></div>
+  <div class="tickets"><h2>${lot.name} · ${cnt} 注</h2>`;
+
+  const lines=[];
+  tickets.forEach((tk,i)=>{
+    let balls='', steps='', text='';
+    if(tk.zones){
+      tk.zones.forEach((z,zi)=>{
+        const zc=lot.zones[zi];
+        if(zi>0) balls+='<span class="sep"></span>';
+        balls+=`<span class="zone-l">${zc.label}</span>`+z.nums.map(n=>`<span class="ball ${zc.cls}">${pad(n)}</span>`).join('');
+        steps+=`${zc.label}：${z.steps.join('　')}<br>`;
+      });
+      text=tk.zones[0].nums.map(pad).join(' ')+' + '+tk.zones[1].nums.map(pad).join(' ');
+    } else {
+      balls=tk.digits.nums.map(n=>`<span class="ball dg">${n}</span>`).join('');
+      steps=tk.digits.steps.join('　');
+      text=tk.digits.nums.join(' ');
+    }
+    lines.push(`第${i+1}注 ${text}`);
+    html+=`<div class="ticket"><div class="ticket-h"><span class="t">第 ${i+1} 注</span></div>
+      <div class="balls">${balls}</div><div class="steps">${steps}</div></div>`;
+  });
+  html+=`<div class="ticket"><button class="copy" id="copyBtn" type="button">复制全部号码</button></div></div>
+  <div class="method"><h3>这套号码是怎么来的</h3><ol>
+    <li>梅花易数起卦：时间起卦用“年支 + 月 + 日”定上卦、“再加时辰”定下卦与动爻（年、月、日均用农历，23 点后入子时即算次日）；报数起卦用两个心念数。</li>
+    <li>由本卦推出互卦（二至四爻、三至五爻）和变卦（动爻阴阳互换），按动爻所在定体用，看五行生克。</li>
+    <li>小六壬按“月上起日、日上起时”推三宫，取落宫诀数；二十八宿取所选公历日期的值日宿；命宫按传统安法，紫微主星为娱乐映射。</li>
+    <li>所有象数展开成一条数链，从链上按固定规则取号；号码严格限定在彩种范围内且不重复。</li>
+    <li>卦象只决定“取数的方式”，不改变开奖概率。任何一注号码的中奖概率都相同。</li>
+  </ol></div></div>`;
+  $('result').innerHTML=html;
+  $('copyBtn').onclick=()=>{
+    const s=`观象取数（娱乐）· ${lot.name} · ${guaName(g.up,g.low)}\n`+lines.join('\n');
+    const done=()=>{$('copyBtn').textContent='已复制';};
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(s).then(done,()=>fallback(s,done)); } else fallback(s,done);
+  };
+}
+function fallback(s,done){ const ta=document.createElement('textarea'); ta.value=s; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');done();}catch(e){} ta.remove(); }
+
+const ganzhiOf = y => `${GAN[mod(y-4,10)]}${BR[mod(y-4,12)]}年`;
+function applyDate(dateStr){
+  const l=lunarOf(dateStr);
+  if(l){
+    yearNum=l.y; $('m').value=l.m; $('d').value=l.d;
+    $('lunarLine').textContent=`${ganzhiOf(yearNum)} · 农历${l.leap?'闰':''}${l.m}月${l.d}日`;
+  } else {
+    const gy=parseInt((dateStr||'').slice(0,4),10); if(gy) yearNum=gy;
+    if(!$('m').value){ $('m').value=1; $('d').value=1; }
+    $('lunarLine').textContent='浏览器不支持农历换算，请手动填写农历月日';
+  }
+}
+function fillNow(){
+  const p=nowParts();
+  $('dt').value=p.date;
+  applyDate(p.date);
+  $('h').value=p.shichen;
+}
+
+$('h').innerHTML=SHICHEN.map((s,i)=>`<option value="${i+1}">${s}</option>`).join('');
+document.querySelectorAll('input[name=way]').forEach(r=>r.onchange=()=>{ $('numBox').hidden = document.querySelector('input[name=way]:checked').value!=='num'; });
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{
+  $('modeHint').textContent = document.querySelector('input[name=mode]:checked').value==='fixed'
+    ? '同一时辰、同一卦象，号码固定，可复现。' : '卦象不变，但每次从数链的随机位置起取，号码每次不同。'; });
+['m','d'].forEach(id=>$(id).oninput=()=>{ $('lunarLine').textContent=`${ganzhiOf(yearNum)} · 手动农历`; });
+$('dt').onchange=()=>{ if($('dt').value) applyDate($('dt').value); };
+$('now').onclick=()=>{ fillNow(); render(); };
+$('go').onclick=render;
+fillNow(); render();
+})();
+</script>
+
+
+</body></html>
