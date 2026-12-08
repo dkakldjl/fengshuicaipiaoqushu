@@ -1,83 +1,97 @@
-# 风水彩票取号 · 娱乐选号器
+# Feng Shui Lottery Picker · Just for Fun
 
-相信科学，用梅花易数起一卦，再参照小六壬、当日值日星宿和紫微命盘，把卦象里的数排成一串“数链”，从数链里按固定规则取出彩票号码。
+**风水彩票取号 · 娱乐选号器** — [中文说明](README.zh-CN.md)
 
-整个工具只有一个 HTML 文件，不需要服务器，也不需要安装任何东西，用浏览器打开就能用。
+Cast a Plum Blossom (Meihua Yishu) hexagram, add the Xiao Liu Ren palaces, the lunar mansion on duty that day and an optional Zi Wei Dou Shu birth chart, then line up every number they produce into a "number chain". Lottery numbers are drawn from that chain by fixed rules.
 
-> **仅供传统文化娱乐。** 彩票开奖是随机的，每一注的中奖概率都一样。任何卦象、星宿、命盘都不能预测开奖结果，也不能提高中奖率。本项目不构成任何购彩建议。请理性购彩，量力而行；未满 18 周岁禁止购彩。
+The whole tool is a single HTML file. No server, nothing to install. Open it in a browser and it works.
 
-## 能做什么
+> **For entertainment and cultural interest only.** Lottery draws are random, and every ticket has exactly the same chance of winning. No hexagram, star or birth chart can predict a draw or improve your odds. Nothing here is betting advice. Play responsibly and within your means. Lottery play is prohibited for anyone under 18.
 
-- **五个彩种**：双色球（红 6/33 + 蓝 1/16）、大乐透（前 5/35 + 后 2/12）、福彩3D、排列三、排列五
-- **两种起卦方式**：
-  - 时间起卦：按所选日期和时辰起卦，打开页面会自动取北京时间
-  - 报数起卦：心里想两个数，用这两个数起卦
-- **完整卦象**：本卦、互卦、变卦的六爻图和卦名，体用五行生克，以及一句娱乐解读
-- **小六壬**：月上起日、日上起时，推出三宫和落宫口诀数
-- **值日星宿**：按公历日期取当天轮值的二十八宿，附传统吉凶
-- **紫微斗数（可选）**：填出生日期和时辰，排出十二宫和十四主星的命盘，把命宫主星放进数链
-- **两种取数模式**：
-  - 卦定：同样的输入每次得到同样的号码，可以复现
-  - 随缘：卦象不变，但每次从数链的随机位置开始取，号码每次不同
-- 一次出 1 到 5 注，每个号码下面都写着它是怎么从数链里算出来的，可以一键复制
+## Features
 
-## 号码是怎么算出来的
+- **Five lotteries**: Double Color Ball / Shuangseqiu (6 red from 33 + 1 blue from 16), Super Lotto / Daletou (5 from 35 + 2 from 12), Welfare 3D, Pick 3 (Pailie San), Pick 5 (Pailie Wu)
+- **Two ways to cast**:
+  - By time: uses the chosen date and double-hour (shichen); the page fills in the current Beijing time on load
+  - By numbers: think of two numbers and cast from them
+- **Full hexagram reading**: line diagrams and names for the primary, nuclear and changed hexagrams, the Ti/Yong five-element relationship, and a one-line light-hearted reading
+- **Xiao Liu Ren**: counts month → day → hour across the six palaces and takes the verse numbers of the final palace
+- **Lunar mansion on duty**: the one of the 28 mansions that rules the chosen Gregorian date, with its traditional auspicious/inauspicious mark
+- **Zi Wei Dou Shu (optional)**: enter a birth date and hour to plot all twelve palaces and fourteen major stars; the stars of the Life Palace feed the number chain
+- **Two drawing modes**:
+  - Fixed: the same input always gives the same numbers
+  - Chance: the reading stays the same, but drawing starts at a random point in the chain, so numbers change each time
+- 1 to 5 tickets at once; every number shows how it was derived from the chain; one-click copy
 
-以 2026年12月8日（农历十月三十）未时、时间起卦、卦定模式为例：
+## How the numbers are made
 
-1. **起卦**：年支 7 + 月 10 + 日 30 = 47，除以 8 余 7，上卦是艮；再加时辰 8 得 55，除以 8 余 7，下卦也是艮；55 除以 6 余 1，动爻在初爻。本卦是**艮为山**，互卦雷水解，变卦山火贲。
-2. **其他象数**：小六壬落在赤口（口诀数 4、7、10）；当天值日星宿是第 27 宿翼火蛇；紫微命宫在辰宫。
-3. **排成数链**：`771 · 46 · 73 · 4344710 · 27 · 78 · 5`
-4. **取号**：从数链里依次取相邻两位组成一个数，超出号码范围就取余数，重复的跳过。
+Example: 8 December 2026 (lunar 10th month, day 30), Wei hour (13:00–15:00), cast by time, Fixed mode.
+
+1. **Cast the hexagram**: year branch 7 + month 10 + day 30 = 47; 47 mod 8 = 7, so the upper trigram is Gen (Mountain). Add the hour 8 to get 55; 55 mod 8 = 7, so the lower trigram is also Gen; 55 mod 6 = 1, so the moving line is the first. Primary hexagram **Gen (Mountain over Mountain)**, nuclear hexagram Xie, changed hexagram Bi.
+2. **The other readings**: Xiao Liu Ren lands on Chi Kou (verse numbers 4, 7, 10); the mansion on duty is the 27th, Yi (Wing); the Zi Wei Life Palace is in Chen.
+3. **Build the number chain**: `771 · 46 · 73 · 4344710 · 27 · 78 · 5`
+4. **Draw**: take adjacent pairs of digits as two-digit numbers, wrap anything out of range with a remainder, and skip repeats.
 
    ```
    7·7 → 77 → 11    7·1 → 71 → 05    1·4 → 14
    4·6 → 46 → 13    6·7 → 67 → 01    7·3 → 73 → 07
-   蓝球：5·8 → 58 → 10
+   Blue: 5·8 → 58 → 10
    ```
 
-   第 1 注双色球：红球 `01 05 07 11 13 14`，蓝球 `10`
+   Ticket 1, Double Color Ball: red `01 05 07 11 13 14`, blue `10`
 
-前区（红球、大乐透前区）从数链开头往后取，后区（蓝球、大乐透后区）从数链末尾往前取。3D、排列三、排列五直接按顺序取数链上的单个数字。
+The front zone (red balls, Super Lotto front) reads the chain from the start forwards; the back zone (blue ball, Super Lotto back) reads from the end backwards. 3D, Pick 3 and Pick 5 take single digits in order.
 
-## 哪些是传统方法，哪些是自己设计的
+## What is traditional and what is ours
 
-| 部分 | 依据 |
+| Part | Basis |
 |---|---|
-| 梅花易数起卦、互卦、变卦、体用生克 | 传统方法 |
-| 小六壬（月上起日、日上起时） | 传统方法 |
-| 值日星宿 | 传统方法：二十八宿逐日轮值，28 天一周，并与七曜（星期）对应 |
-| 紫微命宫（寅起正月，顺数到月、逆数到时） | 传统方法 |
-| 紫微排盘（五虎遁定宫干、纳音定五行局、按生日安紫微、安十四主星） | 传统方法，开启“按出生时间排盘”后使用 |
-| 不开紫微排盘时的“主星” | 简化的对应，不是真实排盘 |
-| 从数链取出号码的规则 | 本项目自己设计的，古籍里没有用风水或命理推算彩票号码的方法 |
-| 补数：数链里不重复的数不够时自动补齐 | 本项目自己设计的，结果可以复现，但不属于传统方法 |
+| Plum Blossom casting, nuclear and changed hexagrams, Ti/Yong relationship | Traditional |
+| Xiao Liu Ren (month → day → hour) | Traditional |
+| Lunar mansion on duty | Traditional: the 28 mansions rotate one per day in a 28-day cycle aligned with the seven-day week |
+| Zi Wei Life Palace (start at Yin for month 1, count forward to the month, back to the hour) | Traditional |
+| Zi Wei chart (palace stems by Five Tigers, element bureau by Nayin, Zi Wei placed by birth day, fourteen major stars) | Traditional, used when the birth-chart option is on |
+| The "major star" when the birth chart is off | A simplified mapping, not a real chart |
+| Rules for drawing numbers from the chain | Designed for this project; no classical text uses feng shui or fate calculation to pick lottery numbers |
+| Filling in when the chain has too few distinct numbers | Designed for this project; repeatable, but not a traditional method |
 
-值日星宿以 2026年12月8日（星期二）值翼宿为起点推算，已和黄历核对一致。
+The mansion rotation is anchored on Tuesday 8 December 2026 = Yi (Wing), checked against published almanacs.
 
-## 怎么用
+## How to use
 
-**直接打开**：下载 `index.html`，双击用浏览器打开。
+**Open it directly**: download `index.html` and double-click it.
 
-## 隐私
+**Publish on GitHub Pages for a public link**:
 
-- 所有计算都在你的浏览器里完成，不连接任何服务器，不收集、不保存、不上传任何信息，包括出生日期
-- 唯一的网络请求是加载 Google Fonts 字体；字体加载不了时，会自动改用系统自带的宋体和黑体
+1. Create a public GitHub repository, for example `fengshui-lottery-picker`
+2. Upload `index.html`, `README.md`, `README.zh-CN.md` and `LICENSE` to the repository root
+3. Open **Settings → Pages**
+4. Under **Source** choose **Deploy from a branch**, pick `main` and `/ (root)`, then click **Save**
+5. After a minute or two the page shows your link: `https://<your-username>.github.io/fengshui-lottery-picker/`
 
-## 浏览器要求
+## Privacy
 
-公历换算农历用的是浏览器自带的中国农历功能。Chrome、Edge 和较新的 Safari、Firefox 都支持。
+- Everything runs in your browser. Nothing is collected, stored or uploaded, including birth dates.
+- The only network request loads Google Fonts; if it fails, the page falls back to the system's own serif and sans-serif fonts.
 
-如果浏览器不支持：
-- 时间起卦时需要手动填写农历月日，值日星宿照样按公历日期计算
-- 不能使用“按出生时间排紫微命盘”
+## Browser support
 
-## 已知限制
+Converting Gregorian dates to the Chinese lunar calendar uses the browser's built-in Chinese calendar. Chrome, Edge and recent Safari and Firefox support it.
 
-- 紫微排盘只排了十四颗主星，没有排辅星、四化和大限
-- 夜里 23 点到 24 点出生的算子时，按所选当天计算，不换到第二天
-- 闰月出生的，十五日以前按本月、十五日以后按下个月安命宫
+If your browser does not:
+- When casting by time, enter the lunar month and day by hand; the mansion on duty still works from the Gregorian date
+- The Zi Wei birth chart is unavailable
 
-## 许可
+## Known limitations
+
+- The Zi Wei chart places only the fourteen major stars; minor stars, the Four Transformations and decade periods are not included
+- Births between 23:00 and 24:00 count as Zi hour of the chosen day, not the next day
+- For a leap-month birth, days 1–15 use that month and days 16 onwards use the next month
+
+## Note on the interface
+
+The page itself is in Chinese.
+
+## License
 
 [MIT License](LICENSE)
